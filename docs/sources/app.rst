@@ -31,13 +31,16 @@ The best way of running VERTEX locally is in Docker, provided you have installed
 
 where ``isaric-vertex`` is the name of the image (which could be something different if you want) and the ``.`` indicates the folder location containing all of the repository files and assets needed to build the Docker image (build context), which is usually the root of the repository and also the working directory where you run this command.
 
+.. note::
+
+   By default Docker uses a `build cache <https://docs.docker.com/build/cache/>`_ to optimise (speed up builds), however sometimes this can lead to an image not reflecting the full set of changes in the code or configuration. To omit the build cache use the ``--no-cache`` option.
+
 3. Run the app in the container using the image:
 
 .. code:: shell
 
    docker run -it \
      --rm -v "$PWD":/app \
-     -v "$(pwd)/demo-projects:/app/demo-projects" \
      -v "$(pwd)/projects:/app/projects" \
      -p 8050:8050 \
      -e VERTEX_PROJECTS_DIR="/app/projects" \
@@ -56,6 +59,25 @@ The app will accessible at ``http://localhost:8050``.
 The app will be available as long as the container (and also the main Docker daemon) is running.
 
 You can also run the app directly (outside of Docker) just using Python, but this requires more precise control over the environment and VERTEX dependencies, as described :ref:`here <requirements>`.
+
+.. _demo-projects:
+
+Demo Projects
+~~~~~~~~~~~~~
+
+The VERTEX repository includes `demo projects <https://github.com/ISARICResearch/VERTEX/tree/main/demo-projects>`_ that are REDCap-based and hence treated as analysis projects, but are now officially **excluded** from public VERTEX (`vertex.isaric.org <vertex.isaric.org>`_). If you want to include them in your local VERTEX build you will need to add the volume mount option (``-v``) as well as an environment variable named ``INCLUDE_DEMO_PROJECTS`` during the build, e.g.:
+
+.. code:: shell
+
+   docker run -it \
+     --rm -v "$PWD":/app \
+     -v "$(pwd)/projects:/app/demo-projects" \
+     -e INCLUDE_DEMO_PROJECTS=1 \
+     -p 8050:8050
+     ...
+     ...
+
+The volume mount option assumes that the :file:`demo-projects` folder is a top-level VERTEX project folder, and the option mounts (or links) that folder into a folder named :file:`/app/demo-projects` inside the running container.
 
 .. _project-structure:
 
