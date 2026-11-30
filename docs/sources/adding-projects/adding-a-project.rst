@@ -69,6 +69,8 @@ Check that the project is visible at `vertex.isaric.org <https://vertex.isaric.o
 - **public** projects are visible to everyone, logged in or not.
 - **private** projects are visible only to the owner and shared users, owners will always be able to see the project after logging in with the same account used on the ISARIC Accounts service (`account.isaric.org <https://account.isaric.org>`_).
 
+Note that deployed VERTEX projects may not appear immediately, because there is an automated cycle of project updates that runs every 15 minutes on the hour (at ``:00``, ``:15``, ``:30``, ``:45`` on each hour).
+
 .. _project-manage-access:
 
 4. Manage your projects on ISARIC Accounts
