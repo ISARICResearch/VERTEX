@@ -15,7 +15,7 @@ Pipeline overview
    ┌─────────────────────┐   PR + merge    ┌──────────────────────────┐
    │  VERTEX-projects    │ ──────────────▶│  main branch             │
    └─────────────────────┘                 └────────────┬─────────────┘
-                                                        │  hourly cron
+                                                        │  per-15-minute cron
                                                         ▼
                                            ┌──────────────────────────┐
                                            │  EC2: git pull to        │
@@ -87,7 +87,7 @@ The config. data is validated against a template config. JSON, :file:`config_fil
      - Display name shown in VERTEX. Defaults to the folder name if omitted.
    * - ``project_owner``
      - yes (for ingestion)
-     - Email address of the owner. **The owner must already have an account on** the Accounts service — ingestion of a new project fails if this email has no user record, and retries on the next hourly run.
+     - Email address of the owner. **The owner must already have an account on** the Accounts service — ingestion of a new project fails if this email has no user record, and retries on the next run.
    * - ``is_public``
      - no (defaults to ``true``)
      - Initial visibility. ``false`` means only the owner and explicitly shared users can see the project. **Only read at first ingestion** — change visibility afterwards via Accounts, not by editing this file.
@@ -123,12 +123,12 @@ Once the PR is merged, no further manual action is needed — the server picks t
 Automated server sync and ingestion
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A cron job is scheduled to run **every 15 minutes** on the VERTEX EC2 instance (at ``:00``, ``:15``, ``:30`` and ``:45``) that:
+A cron job is scheduled to run **every 15 minutes** on the VERTEX EC2 instance (at ``:00``, ``:15``, ``:30`` and ``:45`` on the hour) that:
 
 1. **Syncs** (pulls) the ``main`` branch of VERTEX-projects into :file:`/opt/vertex-projects` using a read-only deploy key (:file:`scripts/sync_projects_repo.sh` in this repository).
 2. **Ingests** new or updated project data by running the :program:`vertex.project_ingestion` command inside the running VERTEX container, which triggers a scan over all project folders, and, for each ``project_id`` not yet in the database:
 
-   - looks up the ``project_owner`` email in the ``users`` table (fails for this project if the account does not exist yet — it will be retried every hour),
+   - looks up the ``project_owner`` email in the ``users`` table (fails for this project if the account does not exist yet — it will be retried every 15 minutes),
    - inserts a row into ``projects`` (``vertex_id``, ``owner_id``, ``is_public``), and
    - links the owner in ``user_project_mapping``.
 
@@ -145,7 +145,7 @@ Both steps log to :file:`/var/log/vertex-projects-sync.log` on the instance. A s
 (``inserted=1`` / ``owner_links_inserted=1`` is the new project; ``failed=3`` here are pre-existing projects whose owner has no account yet; see the troubleshooting table below.)
 
 - The cron definition lives at :file:`/etc/cron.d/vertex-projects-sync` on the instance and is installed by :file:`scripts/install_projects_sync_cron.sh` in this repository.
-- To trigger a sync immediately instead of waiting for the top of the hour (via SSM) run the following command (with ``sudo`` if necessary):
+- To trigger a sync immediately instead of waiting for the next execution (via SSM) run the following command (with ``sudo`` if necessary):
 
   .. code:: shell
 
@@ -163,7 +163,7 @@ Both steps log to :file:`/var/log/vertex-projects-sync.log` on the instance. A s
        - Fix
      * - ``owner user does not exist for <email>``
        - ``project_owner`` has no account
-       - Owner signs up at account.isaric.org; ingestion retries hourly
+       - Owner signs up at account.isaric.org; ingestion retries 15 minutes (every ``:00``, ``:15``, ``:30``, ``:45`` on the hour)
      * - ``config_file.json is missing project_owner``
        - Field absent/empty
        - Add the field and merge a fix
@@ -216,7 +216,7 @@ with contents along the lines of:
    Project "My Project" (project_id: my-project) has been removed from VERTEX-projects.
    This folder name and project_id are retired and must not be reused.
 
-A folder without a :file:`config_file.json` is ignored by both VERTEX and the project ingestion script, so that the project disappears from VERTEX at the next hourly sync.
+A folder without a :file:`config_file.json` is ignored by both VERTEX and the project ingestion script, so that the project disappears from VERTEX at the next sync.
 
 A maintainer should then delete the project's ``user_project_mapping`` rows and its ``projects`` row (matched on ``vertex_id``) from the access database. This removes the project from the Accounts DB and guarantees no new project can ever inherit the removed project's owner, visibility, or shared users.
 
