@@ -8,7 +8,7 @@ User Guide
 1. Create your project
 ~~~~~~~~~~~~~~~~~~~~~~
 
-A VERTEX project is folder containing the **public outputs** of a VERTEX analysis project, specifically, aggregated data and prebuilt figure files only, never raw data.
+A VERTEX project is a folder containing the **public outputs** of a VERTEX analysis project, specifically, aggregated data and prebuilt figure files only, never raw data.
 
 You do not write this folder by hand. VERTEX generates it from your analysis project — the simplest way is to ``pip`` install the VERTEX project and run the :ref:`descriptive-analytics CLI <cli-descriptive-analytics>`:
 
