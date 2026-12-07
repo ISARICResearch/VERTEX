@@ -3,7 +3,7 @@
 Getting Started
 ===============
 
-The latest release, which is |vrelease|, containing the source code, can be downloaded from `GitHub <https://github.com/ISARICResearch/VERTEX/releases/tag/v2.0.0>`_, or the repository can be cloned with Git or an Git-integrated IDE of your choice, e.g. VS Code. There is no public Python package associated with the VERTEX repository.
+The latest release (`v3.0.0 <https://github.com/ISARICResearch/VERTEX/releases/tag/v3.0.0>`_), containing the source code, can be downloaded from `GitHub <https://github.com/ISARICResearch/VERTEX/releases/tag/v2.0.0>`_, or the repository can be cloned with Git or an Git-integrated IDE of your choice, e.g. VS Code. There is no public Python package associated with the VERTEX repository.
 
 VERTEX is essentially an app, and there is a `public version <https://vertex.isaric.org>`_ that is freely available to use. Or you can build and run your own local version in a standalone Docker container, as described :doc:`here <app>`.
 
@@ -46,4 +46,4 @@ or use the ``--active`` flag on the relevant UV command, which will usually be :
 
 .. note::
 
-   With the  ``--inexact`` flag :command:`uv sync` preserves dependencies installed in the target environment that are unrelated to the dependency structure implied by the project TOML, while with the ``--exact`` flag its execution will result in a set of dependencies (and sub-dependencies) in the working environment that exactly match the dependency structure implied by the project TOML, including the removal of unrelated dependencies. To be on the safe side, it is advisable to run :command:`uv sync` with ``--inexact``, unless explicitly required for some reason.
+   With the  ``--inexact`` flag :command:`uv sync` preserves dependencies installed in the target environment that are unrelated to the dependency structure implied by the project TOML (:file:`pyproject.toml`), while without the flag (default) the execution of :command:`sync` will result in a set of dependencies (and sub-dependencies) in the working environment that exactly match the dependency structure implied by the project TOML, including the removal of any unnecessary dependencies (dependencies not deriving from those listed in the project TOML). To be on the safe side, it is advisable to run :command:`uv sync` with ``--inexact``, unless explicitly required for some reason.
