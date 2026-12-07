@@ -67,11 +67,14 @@ Demo Projects
 
 The VERTEX repository includes `demo projects <https://github.com/ISARICResearch/VERTEX/tree/main/demo-projects>`_ that are REDCap-based and hence treated as analysis projects, but are now officially **excluded** from public VERTEX (`vertex.isaric.org <vertex.isaric.org>`_). If you want to include them in your local VERTEX build you will need to add the volume mount option (``-v``) as well as an environment variable named ``INCLUDE_DEMO_PROJECTS`` during the build, e.g.:
 
-.. code:: shell
+.. code-block:: shell
+   :emphasize-lines: 4,6
 
    docker run -it \
      --rm -v "$PWD":/app \
+     -v "$(pwd)/projects:/app/projects" \
      -v "$(pwd)/projects:/app/demo-projects" \
+     -e VERTEX_PROJECTS_DIR="/app/projects" \
      -e INCLUDE_DEMO_PROJECTS=1 \
      -p 8050:8050
      ...
